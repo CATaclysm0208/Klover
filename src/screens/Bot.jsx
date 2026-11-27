@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import DecryptedText from '../components/DecryptedText/DecryptedText.jsx'
+import LessonSuccess, { formatTake } from '../components/LessonSuccess.jsx'
 import VoicePill from '../components/VoicePill/VoicePill.jsx'
 import { Bone, Pet, ScreenError, Sketch, usePhase, useReduced } from '../components/ui.jsx'
 import { findConcept, formatClock, formatWeekday, now, openGaps } from '../logic.js'
@@ -20,6 +21,7 @@ export default function Bot() {
   const [needType, setNeedType] = useState(true)
   const [local, setLocal] = useState(null)
   const [checking, setChecking] = useState(false)
+  const [hideSummary, setHideSummary] = useState(false)
   const started = useRef(0)
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export default function Bot() {
   }, [gap, state.plan.difficulty])
 
   function showResult(result) {
+    setHideSummary(false)
     if (!result?.counted) {
       setChecking(false)
       setLocal({ counted: false })
@@ -108,10 +111,26 @@ export default function Bot() {
 
   const learner = state.plan.learner
   const feedback = local?.counted ? local : null
+  const passed = Boolean(feedback?.pass && !hideSummary)
 
   return (
     <div className="bot" data-screen="bot" style={{ position: 'relative' }}>
       <ScreenError id="bot">That reteach didn't save. Say it once more.</ScreenError>
+      {passed ? (
+        <div className="bot-scroll">
+          <LessonSuccess
+            subtitle={concept.title}
+            mood={state.mood}
+            stats={[
+              { id: 'covered', label: 'Covered', value: Number(feedback.hits) || 0, isNumeric: true, theme: 'accent' },
+              { id: 'time', label: 'Time', value: formatTake(feedback.duration), isNumeric: false, theme: 'ink' },
+              { id: 'points', label: 'Points', value: Number(feedback.points) || concept.points.length, isNumeric: true, theme: 'warm' }
+            ]}
+            onContinue={() => setHideSummary(true)}
+          />
+        </div>
+      ) : (
+      <>
       <div className="pet-corner">
         <Pet mood={state.mood} />
       </div>
@@ -146,7 +165,7 @@ export default function Bot() {
             </>
           )}
           {local && !local.counted && <p>Didn't count.</p>}
-          {feedback && (
+          {feedback && !passed && (
             <>
               <p className="label">{feedback.label}</p>
               <p>{feedback.right}</p>
@@ -204,6 +223,8 @@ export default function Bot() {
           }}
         />
       </div>
+      </>
+      )}
     </div>
   )
 }

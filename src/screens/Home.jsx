@@ -1,15 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import BottomSheet from '../components/BottomSheet.jsx'
 import CountUp from '../components/CountUp/CountUp.jsx'
+import StreakGoal from '../components/StreakGoal.jsx'
+import StreakMilestone from '../components/StreakMilestone.jsx'
+import Welcome from '../components/Welcome.jsx'
 import { Bone, Pet, ScreenError, usePhase, useReduced } from '../components/ui.jsx'
 import { dueGaps, localDateKey, nextLockedRoom, now } from '../logic.js'
-import { markStreakPainted, setPetName, useKlover } from '../store.js'
+import { commitStreakGoal, dismissMilestone, dismissWelcome, finishWelcome, markStreakPainted, setPetName, useDifficulty, useKlover } from '../store.js'
+
+const DIFFICULTIES = [
+  { id: 'easy', label: 'Easy' },
+  { id: 'middle', label: 'Middle' },
+  { id: 'hard', label: 'Hard' }
+]
 
 export default function Home() {
   const phase = usePhase('home')
   const reduced = useReduced()
+  const navigate = useNavigate()
   const { state } = useKlover()
   const [name, setName] = useState('')
+  const [sheet, setSheet] = useState(false)
   const today = localDateKey(now())
   const from = state.streakPaint?.to ?? 0
   const countThisVisit = useRef(sessionStorage.getItem('klover.streakDay') !== today)
@@ -36,8 +48,10 @@ export default function Home() {
     )
   }
   const hard = state.plan.difficulty === 'hard' || state.timer.locked
+  const celebrate = state.welcomeSeen && (state.streak === 1 || state.streak === 7) && Number(state.seenMilestone || 0) < state.streak
   return (
     <div className="stack-gap" data-screen="home">
+      <div className="home-rest" aria-hidden={(!state.welcomeSeen || celebrate || sheet) ? true : undefined}>
       <ScreenError id="home">Your home didn't load. Your notes are still here.</ScreenError>
       <div className="chips">
         <span className="chip">
@@ -48,12 +62,15 @@ export default function Home() {
             <CountUp to={state.streak} from={from} duration={0.28} easing="easeOut" mode="count" trigger="load" replayOnHover={false} />
           )}
         </span>
-        <Link className="chip plain" to="/difficulty">
+        <button className="chip plain" type="button" onClick={() => setSheet(true)}>
           {label(state.plan.difficulty)}
-        </Link>
+        </button>
       </div>
       {state.streak === 0 && <p>Paste something and teach it back.</p>}
       <p>{state.daily.text}</p>
+      {state.welcomeSeen && !state.streakGoal && !celebrate && (
+        <StreakGoal illustration={<Pet mood={state.mood} />} onCommit={commitStreakGoal} />
+      )}
       {hard && state.timer.locked && (
         <Link to="/time">
           {state.timer.label || 'Instagram'} is locked.
@@ -131,6 +148,34 @@ export default function Home() {
           </Link>
         )}
       </div>
+      </div>
+      {phase === 'ready' && !state.welcomeSeen && (
+        <Welcome
+          onExit={dismissWelcome}
+          onComplete={answers => {
+            const result = finishWelcome(answers)
+            if (result.goPlan) navigate('/plan')
+          }}
+        />
+      )}
+      {phase === 'ready' && celebrate && (
+        <StreakMilestone
+          streakCount={state.streak}
+          streakUnitLabel={state.streak === 1 ? 'day streak' : 'day streak'}
+          speechBubbleText={state.streak >= 7 ? 'Seven counted days. Come back tomorrow and it keeps going.' : 'A streak starts when a reteach counts. Come back tomorrow and it grows.'}
+          studyDates={state.studyDates}
+          today={today}
+          onComplete={dismissMilestone}
+        />
+      )}
+      <BottomSheet
+        isOpen={sheet}
+        onClose={() => setSheet(false)}
+        title="Difficulty"
+        options={DIFFICULTIES}
+        selectedValue={state.plan.difficulty}
+        onSelect={useDifficulty}
+      />
     </div>
   )
 }

@@ -361,6 +361,8 @@ export function judge(text, concept, plan) {
     next,
     termMissing: Boolean(termMissing && pass),
     missedPoint: misses[0]?.text || '',
+    hits: hits.length,
+    points: points.length,
     label: 'Checked against the points in this note.'
   }
 }
@@ -532,6 +534,9 @@ export function freshState() {
       }
     },
     streak: 0,
+    streakGoal: null,
+    seenMilestone: 0,
+    welcomeSeen: false,
     lastStudyDate: null,
     studyDates: [],
     reteachDates: [],
@@ -783,6 +788,9 @@ export function scoreAttempt(state, { conceptId, text, duration, counted }, ts =
     next: verdict.next,
     redeemLine,
     label: verdict.label,
+    hits: verdict.hits,
+    points: verdict.points,
+    duration,
     at: ts
   }
   next = { ...next, lastFeedback: feedback, currentConceptId: conceptId }

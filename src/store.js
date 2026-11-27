@@ -283,6 +283,49 @@ export function updateDailyNow() {
   return commit(withDaily(state, now(), true), 'plan')
 }
 
+export function commitStreakGoal(goal) {
+  if (!goal?.id || !Number(goal.days)) return false
+  return commit({ ...state, streakGoal: { id: String(goal.id), days: Number(goal.days) } }, 'home')
+}
+
+export function dismissMilestone() {
+  return commit({ ...state, seenMilestone: state.streak }, 'home')
+}
+
+export function dismissWelcome() {
+  return commit({ ...state, welcomeSeen: true }, 'home')
+}
+
+export function finishWelcome(answers) {
+  const system = answers?.system || state.plan.system || state.plan.draft.system
+  const learner = answers?.learner || state.plan.learner || state.plan.draft.learner
+  const named = Boolean((state.plan.otherName || state.plan.draft.otherName || '').trim())
+  let step = 2
+  if (system === 'other' && !named) step = 1.5
+  else if (state.plan.targetGrade) step = state.plan.horizon ? (state.plan.want ? 5 : 4) : 3
+  const draft = { ...state.plan.draft, system, learner, step }
+  const plan = { ...state.plan, draft }
+  const ready = Boolean(plan.completed && plan.system && plan.targetGrade && plan.horizon && plan.want && (plan.learner || learner))
+  if (ready) {
+    savePlan({
+      system: system || plan.system,
+      otherName: plan.otherName || draft.otherName || '',
+      targetGrade: plan.targetGrade,
+      horizon: plan.horizon,
+      want: plan.want,
+      learner: learner || plan.learner,
+      difficulty: plan.difficulty || draft.difficulty || 'middle',
+      easyDays: plan.easyDays,
+      budgetMinutes: state.timer.budgetMinutes,
+      label: state.timer.label
+    })
+    commit({ ...state, welcomeSeen: true }, 'home')
+    return { goPlan: false }
+  }
+  commit({ ...state, welcomeSeen: true, plan }, 'home')
+  return { goPlan: true }
+}
+
 export function setPetName(name) {
   if (state.petName) return false
   const petName = String(name || '').trim().slice(0, 24)
