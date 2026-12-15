@@ -62,24 +62,24 @@ class _SignInScreenState extends State<SignInScreen> {
     return Column(
       children: [
         const Spacer(),
-        Text('klover', style: fredoka(46).copyWith(color: const Color(0xFF58CC02), letterSpacing: -0.6)),
+        Text('klover', style: fredoka(46).copyWith(color: ink, letterSpacing: -0.6)),
         const SizedBox(height: 8),
-        Text('One goal. Your room checks it.', textAlign: TextAlign.center, style: atkinson(16, color: const Color(0xFFAFAFAF))),
+        Text('One goal. Your room checks it.', textAlign: TextAlign.center, style: atkinson(16, color: inkSoft)),
         const Spacer(),
-        _DuoButton(
+        _ChunkyButton(
           label: 'GET STARTED',
-          background: const Color(0xFF58CC02),
-          shadow: const Color(0xFF58A700),
+          background: _accent,
+          shadow: _accentLip,
           foreground: Colors.white,
           onPressed: widget.onContinue,
         ),
         const SizedBox(height: 12),
-        _DuoButton(
+        _ChunkyButton(
           label: 'I ALREADY HAVE AN ACCOUNT',
           background: Colors.white,
-          shadow: const Color(0xFFE5E5E5),
-          foreground: const Color(0xFFAFAFAF),
-          border: const Color(0xFFE5E5E5),
+          shadow: const Color(0xFFD4C9B8),
+          foreground: ink,
+          border: line,
           onPressed: () => setState(() => _account = true),
         ),
       ],
@@ -92,7 +92,7 @@ class _SignInScreenState extends State<SignInScreen> {
       children: [
         IconButton(
           onPressed: () => setState(() => _account = false),
-          icon: const Icon(Icons.chevron_left, size: 32, color: Color(0xFFAFAFAF)),
+          icon: const Icon(Icons.chevron_left, size: 32, color: inkSoft),
         ),
         const Spacer(),
         Text('Email', style: fredoka(28)),
@@ -105,20 +105,20 @@ class _SignInScreenState extends State<SignInScreen> {
           style: atkinson(18),
           decoration: InputDecoration(
             hintText: 'you@email.com',
-            hintStyle: atkinson(18, color: const Color(0xFFAFAFAF)),
+            hintStyle: atkinson(18, color: inkSoft),
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE5E5E5), width: 2)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF58CC02), width: 2)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: line, width: 2)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: _accent, width: 2)),
           ),
         ),
         const Spacer(),
-        _DuoButton(
+        _ChunkyButton(
           label: 'CONTINUE',
-          background: _emailOk ? const Color(0xFF58CC02) : const Color(0xFFE5E7EB),
-          shadow: _emailOk ? const Color(0xFF58A700) : const Color(0xFFCBD5E1),
-          foreground: _emailOk ? Colors.white : const Color(0xFF9CA3AF),
+          background: _emailOk ? _accent : const Color(0xFFE8E4DC),
+          shadow: _emailOk ? _accentLip : const Color(0xFFD4C9B8),
+          foreground: _emailOk ? Colors.white : const Color(0xFF8A847A),
           onPressed: _emailOk ? widget.onContinue : null,
         ),
       ],
@@ -126,8 +126,11 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-class _DuoButton extends StatelessWidget {
-  const _DuoButton({
+const _accent = Color(0xFFC4491D);
+const _accentLip = Color(0xFF8E3012);
+
+class _ChunkyButton extends StatelessWidget {
+  const _ChunkyButton({
     required this.label,
     required this.background,
     required this.shadow,
