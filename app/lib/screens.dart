@@ -16,26 +16,151 @@ class ShellScreen extends StatelessWidget {
   }
 }
 
-class SignInScreen extends StatelessWidget {
+class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, this.onContinue});
   final VoidCallback? onContinue;
 
   @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  final _email = TextEditingController();
+  bool _account = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  bool get _emailOk {
+    final value = _email.text.trim();
+    return value.contains('@') && value.split('@').last.contains('.');
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Stage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Klovy(),
-          const SizedBox(height: 16),
-          Text('Klover', style: fredoka(40)),
-          const SizedBox(height: 8),
-          Text('Sign in to your room.', style: atkinson(17, color: inkSoft)),
-          const SizedBox(height: 24),
-          const TextField(decoration: InputDecoration(labelText: 'Email')),
-          const SizedBox(height: 16),
-          PrimaryButton(label: 'Continue', onPressed: onContinue),
-        ],
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: _account ? _emailStep() : _landing(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _landing() {
+    return Column(
+      children: [
+        const Spacer(),
+        Text('klover', style: fredoka(46).copyWith(color: const Color(0xFF58CC02), letterSpacing: -0.6)),
+        const SizedBox(height: 8),
+        Text('One goal. Your room checks it.', textAlign: TextAlign.center, style: atkinson(16, color: const Color(0xFFAFAFAF))),
+        const Spacer(),
+        _DuoButton(
+          label: 'GET STARTED',
+          background: const Color(0xFF58CC02),
+          shadow: const Color(0xFF58A700),
+          foreground: Colors.white,
+          onPressed: widget.onContinue,
+        ),
+        const SizedBox(height: 12),
+        _DuoButton(
+          label: 'I ALREADY HAVE AN ACCOUNT',
+          background: Colors.white,
+          shadow: const Color(0xFFE5E5E5),
+          foreground: const Color(0xFFAFAFAF),
+          border: const Color(0xFFE5E5E5),
+          onPressed: () => setState(() => _account = true),
+        ),
+      ],
+    );
+  }
+
+  Widget _emailStep() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IconButton(
+          onPressed: () => setState(() => _account = false),
+          icon: const Icon(Icons.chevron_left, size: 32, color: Color(0xFFAFAFAF)),
+        ),
+        const Spacer(),
+        Text('Email', style: fredoka(28)),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autofocus: true,
+          onChanged: (_) => setState(() {}),
+          style: atkinson(18),
+          decoration: InputDecoration(
+            hintText: 'you@email.com',
+            hintStyle: atkinson(18, color: const Color(0xFFAFAFAF)),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE5E5E5), width: 2)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF58CC02), width: 2)),
+          ),
+        ),
+        const Spacer(),
+        _DuoButton(
+          label: 'CONTINUE',
+          background: _emailOk ? const Color(0xFF58CC02) : const Color(0xFFE5E7EB),
+          shadow: _emailOk ? const Color(0xFF58A700) : const Color(0xFFCBD5E1),
+          foreground: _emailOk ? Colors.white : const Color(0xFF9CA3AF),
+          onPressed: _emailOk ? widget.onContinue : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _DuoButton extends StatelessWidget {
+  const _DuoButton({
+    required this.label,
+    required this.background,
+    required this.shadow,
+    required this.foreground,
+    this.border,
+    this.onPressed,
+  });
+
+  final String label;
+  final Color background;
+  final Color shadow;
+  final Color foreground;
+  final Color? border;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          height: 54,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: border ?? background, width: 2),
+            boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4))],
+          ),
+          alignment: Alignment.center,
+          child: Text(label, style: fredoka(15).copyWith(color: foreground, letterSpacing: 0.6)),
+        ),
       ),
     );
   }
