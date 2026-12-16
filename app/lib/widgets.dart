@@ -261,6 +261,78 @@ class _PhotoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+class OpenNotebook extends StatelessWidget {
+  const OpenNotebook({super.key, this.width = 148});
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: width * 0.72,
+      child: CustomPaint(painter: const _NotebookPainter()),
+    );
+  }
+}
+
+class _NotebookPainter extends CustomPainter {
+  const _NotebookPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cover = RRect.fromRectAndRadius(
+      Rect.fromLTWH(2, 8, size.width - 4, size.height - 12),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(
+      cover.shift(const Offset(0, 5)),
+      Paint()
+        ..color = const Color(0x334F7A5E)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawRRect(cover, Paint()..color = sage);
+
+    final pageTop = 14.0;
+    final pageBottom = size.height - 16;
+    final mid = size.width / 2;
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(8, pageTop, mid + 1, pageBottom),
+        topLeft: const Radius.circular(7),
+        bottomLeft: const Radius.circular(7),
+      ),
+      Paint()..color = card,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(mid - 1, pageTop, size.width - 8, pageBottom),
+        topRight: const Radius.circular(7),
+        bottomRight: const Radius.circular(7),
+      ),
+      Paint()..color = const Color(0xFFF7F3EA),
+    );
+    canvas.drawLine(
+      Offset(mid, pageTop + 6),
+      Offset(mid, pageBottom - 6),
+      Paint()
+        ..color = sage.withValues(alpha: 0.35)
+        ..strokeWidth = 2,
+    );
+
+    final rule = Paint()
+      ..color = inkSoft.withValues(alpha: 0.28)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 3; i++) {
+      final y = pageTop + 36 + i * 12;
+      canvas.drawLine(Offset(mid + 14, y), Offset(size.width - 20, y), rule);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class YesNo extends StatelessWidget {
   const YesNo({super.key, this.onYes, this.onNo});
   final VoidCallback? onYes;

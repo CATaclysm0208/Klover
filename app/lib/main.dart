@@ -21,7 +21,7 @@ class KloverApp extends StatelessWidget {
         if (name.startsWith('/preview/')) {
           return MaterialPageRoute(builder: (_) => previewFor(name.substring('/preview/'.length)));
         }
-        return MaterialPageRoute(builder: (_) => const SignInScreen());
+        return MaterialPageRoute(builder: (_) => const SplashScreen());
       },
     );
   }

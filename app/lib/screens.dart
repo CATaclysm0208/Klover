@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -42,7 +44,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: paper,
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -68,10 +70,16 @@ class _SignInScreenState extends State<SignInScreen> {
         const Spacer(),
         _ChunkyButton(
           label: 'GET STARTED',
-          background: _accent,
-          shadow: _accentLip,
+          background: sage,
+          shadow: sageLip,
           foreground: Colors.white,
-          onPressed: widget.onContinue,
+          onPressed: () {
+            if (widget.onContinue != null) {
+              widget.onContinue!();
+            } else {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StreakScreen()));
+            }
+          },
         ),
         const SizedBox(height: 12),
         _ChunkyButton(
@@ -107,17 +115,17 @@ class _SignInScreenState extends State<SignInScreen> {
             hintText: 'you@email.com',
             hintStyle: atkinson(18, color: inkSoft),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: card,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: line, width: 2)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: _accent, width: 2)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: sage, width: 2)),
           ),
         ),
         const Spacer(),
         _ChunkyButton(
           label: 'CONTINUE',
-          background: _emailOk ? _accent : const Color(0xFFE8E4DC),
-          shadow: _emailOk ? _accentLip : const Color(0xFFD4C9B8),
+          background: _emailOk ? sage : const Color(0xFFE8E4DC),
+          shadow: _emailOk ? sageLip : const Color(0xFFD4C9B8),
           foreground: _emailOk ? Colors.white : const Color(0xFF8A847A),
           onPressed: _emailOk ? widget.onContinue : null,
         ),
@@ -125,9 +133,6 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 }
-
-const _accent = Color(0xFFC4491D);
-const _accentLip = Color(0xFF8E3012);
 
 class _ChunkyButton extends StatelessWidget {
   const _ChunkyButton({
@@ -165,6 +170,501 @@ class _ChunkyButton extends StatelessWidget {
           child: Text(label, style: fredoka(15).copyWith(color: foreground, letterSpacing: 0.6)),
         ),
       ),
+    );
+  }
+}
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _reveal;
+  Timer? _timer;
+
+  static const _ease = Cubic(0.22, 1, 0.36, 1);
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _reveal.value = 1;
+        return;
+      }
+      _timer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) _reveal.forward();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _reveal.dispose();
+    super.dispose();
+  }
+
+  void _openStreak() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StreakScreen()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _reveal,
+      builder: (context, _) {
+        final t = _ease.transform(_reveal.value);
+        final done = _reveal.status == AnimationStatus.completed;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(
+              ignoring: !done,
+              child: Opacity(
+                opacity: t,
+                child: Transform.scale(
+                  scale: 1.02 - (0.02 * t),
+                  child: SignInScreen(onContinue: _openStreak),
+                ),
+              ),
+            ),
+            if (!done)
+              IgnorePointer(
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: Transform.scale(
+                    scale: 1 - (0.04 * t),
+                    child: const ColoredBox(
+                      color: paper,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            OpenNotebook(width: 168),
+                            SizedBox(height: 18),
+                            _SplashWord(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SplashWord extends StatelessWidget {
+  const _SplashWord();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('klover', style: fredoka(28).copyWith(letterSpacing: 2.2));
+  }
+}
+
+class StreakChoice {
+  const StreakChoice({required this.days, required this.line, this.pro = false});
+  final int days;
+  final String line;
+  final bool pro;
+}
+
+const _lengths = [
+  StreakChoice(days: 7, line: 'A week is enough to see if the room holds.'),
+  StreakChoice(days: 14, line: 'Two weeks, and checking you becomes a habit.'),
+  StreakChoice(days: 30, line: 'A month turns the proof into the usual.'),
+  StreakChoice(days: 60, line: 'Sixty days. This length needs Pro.', pro: true),
+  StreakChoice(days: 100, line: 'A hundred days. This length needs Pro.', pro: true),
+];
+
+class StreakScreen extends StatefulWidget {
+  const StreakScreen({super.key, this.onCommit});
+  final void Function(StreakChoice choice)? onCommit;
+
+  @override
+  State<StreakScreen> createState() => _StreakScreenState();
+}
+
+class _StreakScreenState extends State<StreakScreen> {
+  int _days = 7;
+
+  StreakChoice get _choice => _lengths.firstWhere((choice) => choice.days == _days);
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return Scaffold(
+      backgroundColor: paper,
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 168,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: _SpeechBubble(text: _choice.line, reduce: reduce)),
+                        const SizedBox(width: 8),
+                        _NotebookMark(days: _days, reduce: reduce),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < _lengths.length; i++) ...[
+                    _RiseIn(
+                      delayMs: i * 60,
+                      reduce: reduce,
+                      child: _LengthRow(
+                        choice: _lengths[i],
+                        selected: _lengths[i].days == _days,
+                        onTap: () => setState(() => _days = _lengths[i].days),
+                      ),
+                    ),
+                    if (i != _lengths.length - 1) const SizedBox(height: 10),
+                  ],
+                  const Spacer(),
+                  _ChunkyButton(
+                    label: 'Commit to my goal',
+                    background: sage,
+                    shadow: sageLip,
+                    foreground: Colors.white,
+                    onPressed: () => widget.onCommit?.call(_choice),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpeechBubble extends StatefulWidget {
+  const _SpeechBubble({required this.text, required this.reduce});
+  final String text;
+  final bool reduce;
+
+  @override
+  State<_SpeechBubble> createState() => _SpeechBubbleState();
+}
+
+class _SpeechBubbleState extends State<_SpeechBubble> with SingleTickerProviderStateMixin {
+  late final AnimationController _fade;
+  late String _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = widget.text;
+    _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 150), value: 1);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SpeechBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text == widget.text) return;
+    if (widget.reduce) {
+      setState(() => _shown = widget.text);
+      return;
+    }
+    _fade.reverse().then((_) {
+      if (!mounted) return;
+      setState(() => _shown = widget.text);
+      _fade.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minHeight: 78),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: line, width: 2),
+          ),
+          alignment: Alignment.centerLeft,
+          child: AnimatedBuilder(
+            animation: _fade,
+            builder: (context, child) {
+              final t = Curves.easeInOut.transform(_fade.value);
+              return Opacity(
+                opacity: t,
+                child: Transform.scale(
+                  scale: 0.92 + (0.08 * t),
+                  alignment: Alignment.centerLeft,
+                  child: child,
+                ),
+              );
+            },
+            child: Text(_shown, key: ValueKey(_shown), style: atkinson(14, color: ink)),
+          ),
+        ),
+        const Positioned(
+          right: -7,
+          top: 28,
+          child: _BubbleTail(),
+        ),
+      ],
+    );
+  }
+}
+
+class _BubbleTail extends StatelessWidget {
+  const _BubbleTail();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(size: const Size(10, 14), painter: _TailPainter());
+  }
+}
+
+class _TailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, size.height / 2)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = card);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = line
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _NotebookMark extends StatefulWidget {
+  const _NotebookMark({required this.days, required this.reduce});
+  final int days;
+  final bool reduce;
+
+  @override
+  State<_NotebookMark> createState() => _NotebookMarkState();
+}
+
+class _NotebookMarkState extends State<_NotebookMark> with TickerProviderStateMixin {
+  late final AnimationController _settle;
+  late final AnimationController _bob;
+
+  @override
+  void initState() {
+    super.initState();
+    _settle = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+    _bob = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
+    if (widget.reduce) {
+      _settle.value = 1;
+    } else {
+      _settle.forward();
+      _bob.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _settle.dispose();
+    _bob.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_settle, _bob]),
+      builder: (context, child) {
+        final t = const Cubic(0.22, 1, 0.36, 1).transform(_settle.value);
+        final bob = widget.reduce ? 0.0 : (_bob.value * 6);
+        return Transform.translate(
+          offset: Offset(-32 * (1 - t), 22 * (1 - t) - bob),
+          child: Transform.scale(
+            scale: 1 - (0.25 * t),
+            alignment: Alignment.center,
+            child: child,
+          ),
+        );
+      },
+      child: SizedBox(
+        width: 128,
+        height: 100,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const OpenNotebook(width: 128),
+            Positioned(top: 6, right: 2, child: _DayTab(days: widget.days, reduce: widget.reduce)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayTab extends StatelessWidget {
+  const _DayTab({required this.days, required this.reduce});
+  final int days;
+  final bool reduce;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      padding: const EdgeInsets.only(bottom: 3),
+      decoration: BoxDecoration(
+        color: card,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: sage.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            height: 5,
+            decoration: const BoxDecoration(
+              color: sage,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(5)),
+            ),
+          ),
+          const SizedBox(height: 1),
+          AnimatedSwitcher(
+            duration: Duration(milliseconds: reduce ? 0 : 200),
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(begin: const Offset(0, 0.45), end: Offset.zero).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            child: Text('$days', key: ValueKey(days), style: fredoka(13)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LengthRow extends StatelessWidget {
+  const _LengthRow({required this.choice, required this.selected, required this.onTap});
+  final StreakChoice choice;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          height: 52,
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: selected ? sageWash : card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? sage : line, width: 2),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Text('${choice.days} days', style: fredoka(16).copyWith(color: selected ? sage : ink)),
+              if (choice.pro)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('Pro', style: atkinson(13, color: sage)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RiseIn extends StatefulWidget {
+  const _RiseIn({required this.delayMs, required this.reduce, required this.child});
+  final int delayMs;
+  final bool reduce;
+  final Widget child;
+
+  @override
+  State<_RiseIn> createState() => _RiseInState();
+}
+
+class _RiseInState extends State<_RiseIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _rise;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _rise = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+    if (widget.reduce) {
+      _rise.value = 1;
+      return;
+    }
+    _timer = Timer(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) _rise.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _rise.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _rise,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_rise.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
+        );
+      },
+      child: widget.child,
     );
   }
 }
@@ -525,6 +1025,10 @@ Widget previewFor(String name) {
       return const ShellScreen();
     case 'signin':
       return const SignInScreen();
+    case 'splash':
+      return const SplashScreen();
+    case 'streak-goal':
+      return const StreakScreen();
     case 'onboarding':
       return const OnboardingScreen();
     case 'contract':
