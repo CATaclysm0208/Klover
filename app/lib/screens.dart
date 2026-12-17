@@ -660,16 +660,16 @@ class ContractScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final details = ['14 days', 'Every 2 days', 'Middle', judge];
     return Stage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Before you start', style: fredoka(32)),
           const SizedBox(height: 16),
-          Text('14 days', style: atkinson(20)),
-          Text('Every 2 days', style: atkinson(20)),
-          Text('Middle', style: atkinson(20)),
-          Text(judge, style: atkinson(20)),
+          for (var i = 0; i < details.length; i++)
+            _RiseIn(delayMs: i * 60, reduce: reduce, child: Text(details[i], style: atkinson(20))),
           if (proNote) ...[
             const SizedBox(height: 8),
             Text('60, 100, and custom lengths need Pro.', style: atkinson(15, color: inkSoft)),
@@ -784,11 +784,12 @@ class VoteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Stage(
-      child: ProofCard(
-        name: 'Maya · gym',
-        stamp: 'banana',
-        text: 'Did legs. Banana on the bench.',
-        actions: YesNo(),
+      child: DepthCarousel(
+        proofs: [
+          (name: 'Maya · gym', stamp: 'banana', text: 'Did legs. Banana on the bench.'),
+          (name: 'Jo · run', stamp: 'orange', text: '5k before work. Orange by the door.'),
+          (name: 'Sam · cook', stamp: 'lime', text: 'Made pasta. Lime in the pan shot.'),
+        ],
       ),
     );
   }
@@ -927,13 +928,36 @@ class CelebrationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Stack(
       children: [
         const HomeScreen(line: 'Six windows in a row.', streak: 6),
         Positioned.fill(
           child: ColoredBox(
             color: const Color(0xCCF3EEE4),
-            child: Center(child: Text('Milestone', style: fredoka(40))),
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: reduce ? 1.0 : 0.0, end: 1),
+                duration: Duration(milliseconds: reduce ? 0 : 400),
+                curve: Curves.easeOut,
+                builder: (context, t, child) {
+                  return Opacity(
+                    opacity: t,
+                    child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
+                  );
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const OpenNotebook(width: 140),
+                    const SizedBox(height: 16),
+                    Text('Milestone', style: fredoka(40)),
+                    const SizedBox(height: 6),
+                    Text('Six windows in a row.', style: atkinson(17, color: inkSoft)),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -947,26 +971,24 @@ class SummaryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final details = reopen
+        ? const ['14 days', 'Every 2 days', 'Middle', 'The room judges']
+        : const ['Passed windows 18', 'Defaults left out of the average', 'Group floor 11 of 14 windows'];
     return Stage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(reopen ? 'Before you start' : 'Room summary', style: fredoka(32)),
           const SizedBox(height: 12),
-          if (!reopen) ...[
-            Text('Passed windows 18', style: atkinson(18)),
-            Text('Defaults left out of the average', style: atkinson(18)),
-            Text('Group floor 11 of 14 windows', style: atkinson(18)),
-            const Spacer(),
-            const PrimaryButton(label: 'Run it back', onPressed: null),
-          ] else ...[
-            Text('14 days', style: atkinson(20)),
-            Text('Every 2 days', style: atkinson(20)),
-            Text('Middle', style: atkinson(20)),
-            Text('The room judges', style: atkinson(20)),
-            const Spacer(),
-            const PrimaryButton(label: 'Lock it in', onPressed: null),
-          ],
+          for (var i = 0; i < details.length; i++)
+            _RiseIn(
+              delayMs: i * 60,
+              reduce: reduce,
+              child: Text(details[i], style: atkinson(reopen ? 20 : 18)),
+            ),
+          const Spacer(),
+          PrimaryButton(label: reopen ? 'Lock it in' : 'Run it back', onPressed: null),
         ],
       ),
     );
@@ -986,12 +1008,12 @@ class SettingsScreen extends StatelessWidget {
           Text('Settings', style: fredoka(32)),
           const SizedBox(height: 12),
           Text('Timezone  Asia/Shanghai', style: atkinson(18)),
-          const SizedBox(height: 8),
-          Text('Delete account', style: atkinson(18, color: noRed)),
           if (admin) ...[
             const SizedBox(height: 16),
             Text('Debug previews', style: atkinson(16, color: inkSoft)),
           ],
+          const Spacer(),
+          const HoldButton(),
         ],
       ),
     );
