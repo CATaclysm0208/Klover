@@ -1,0 +1,71 @@
+{
+  "props": [
+    "sponge",
+    "banana",
+    "kettle",
+    "clover",
+    "spoon",
+    "ticket",
+    "lemon",
+    "key",
+    "mug",
+    "pencil",
+    "sock",
+    "apple",
+    "coin",
+    "ribbon",
+    "candle",
+    "button",
+    "marble",
+    "stamp",
+    "leaf",
+    "cup",
+    "brick",
+    "glove",
+    "shell",
+    "bead",
+    "chalk",
+    "fork",
+    "bell",
+    "card",
+    "stone",
+    "yarn",
+    "bottle",
+    "clip",
+    "dice",
+    "feather",
+    "nut",
+    "pin",
+    "rope",
+    "tape",
+    "wheel",
+    "whistle"
+  ],
+  "cases": [
+    {
+      "cycleId": "cycle-1",
+      "localDayKey": "2026-12-15",
+      "stamp": "sponge"
+    },
+    {
+      "cycleId": "cycle-1",
+      "localDayKey": "2026-12-16",
+      "stamp": "stamp"
+    },
+    {
+      "cycleId": "room-7",
+      "localDayKey": "2026-01-01",
+      "stamp": "candle"
+    },
+    {
+      "cycleId": "solo",
+      "localDayKey": "2026-06-01",
+      "stamp": "yarn"
+    },
+    {
+      "cycleId": "makeup",
+      "localDayKey": "2026-03-03",
+      "stamp": "bottle"
+    }
+  ]
+}

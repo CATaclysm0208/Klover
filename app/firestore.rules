@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(roomId) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.memberIds;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /rooms/{roomId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create, update, delete: if false;
+
+      match /submissions/{subId} {
+        allow read: if isMember(roomId);
+        allow create: if isMember(roomId)
+          && request.auth.uid == request.resource.data.authorId
+          && request.resource.data.attempt is int
+          && request.resource.data.attempt >= 1
+          && request.resource.data.attempt <= 2
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.stamp is string
+          && request.resource.data.verdict == 'pending'
+          && request.resource.data.mediaCount is int
+          && request.resource.data.mediaCount >= 0
+          && request.resource.data.mediaCount <= 5;
+        allow update, delete: if false;
+
+        match /votes/{voteId} {
+          allow read: if isMember(roomId);
+          allow create: if isMember(roomId)
+            && request.auth.uid == voteId
+            && request.resource.data.choice in ['yes', 'no']
+            && request.auth.uid != get(/databases/$(database)/documents/rooms/$(roomId)/submissions/$(subId)).data.authorId;
+          allow update, delete: if false;
+        }
+      }
+    }
+  }
+}
