@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 
-enum KlovyMood { calm, open, yes, no, debt, celebrate, shut }
-
 class Stage extends StatelessWidget {
   const Stage({super.key, required this.child});
   final Widget child;
@@ -25,76 +23,6 @@ class Stage extends StatelessWidget {
       ),
     );
   }
-}
-
-class Klovy extends StatelessWidget {
-  const Klovy({super.key, this.mood = KlovyMood.calm, this.size = 96});
-  final KlovyMood mood;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(width: size, height: size, child: CustomPaint(painter: _KlovyPainter(mood)));
-  }
-}
-
-class _KlovyPainter extends CustomPainter {
-  _KlovyPainter(this.mood);
-  final KlovyMood mood;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = ink;
-    final fill = Paint()..color = card;
-    final center = Offset(size.width / 2, size.height * 0.58);
-    final radius = size.width * 0.32;
-    canvas.drawCircle(center, radius, fill);
-    canvas.drawCircle(center, radius, paint..style = PaintingStyle.stroke..strokeWidth = 3);
-    paint.style = PaintingStyle.fill;
-    final ear = Path()
-      ..moveTo(center.dx - radius * 0.7, center.dy - radius * 0.5)
-      ..lineTo(center.dx - radius * 0.95, center.dy - radius * 1.35)
-      ..lineTo(center.dx - radius * 0.15, center.dy - radius * 0.85)
-      ..close();
-    final earRight = Path()
-      ..moveTo(center.dx + radius * 0.7, center.dy - radius * 0.5)
-      ..lineTo(center.dx + radius * 0.95, center.dy - radius * 1.35)
-      ..lineTo(center.dx + radius * 0.15, center.dy - radius * 0.85)
-      ..close();
-    canvas.drawPath(ear, fill);
-    canvas.drawPath(earRight, fill);
-    canvas.drawPath(ear, paint..style = PaintingStyle.stroke);
-    canvas.drawPath(earRight, paint);
-    paint.style = PaintingStyle.fill;
-    final eyeY = center.dy - 4;
-    if (mood == KlovyMood.yes || mood == KlovyMood.celebrate || mood == KlovyMood.shut) {
-      final smileEye = Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(Rect.fromCenter(center: Offset(center.dx - 12, eyeY), width: 12, height: 8), 3.4, 2.2, false, smileEye);
-      if (mood != KlovyMood.shut) {
-        canvas.drawArc(Rect.fromCenter(center: Offset(center.dx + 12, eyeY), width: 12, height: 8), 3.4, 2.2, false, smileEye);
-      }
-    } else {
-      canvas.drawCircle(Offset(center.dx - 12, eyeY), 3.2, paint);
-      canvas.drawCircle(Offset(center.dx + 12, eyeY), 3.2, paint);
-    }
-    final mouth = Paint()
-      ..color = mood == KlovyMood.no || mood == KlovyMood.debt ? noRed : ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-    if (mood == KlovyMood.no || mood == KlovyMood.debt) {
-      canvas.drawLine(Offset(center.dx - 10, center.dy + 16), Offset(center.dx + 10, center.dy + 16), mouth);
-    } else {
-      canvas.drawArc(Rect.fromCenter(center: Offset(center.dx, center.dy + 10), width: 18, height: 12), 0.2, 2.7, false, mouth);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _KlovyPainter oldDelegate) => oldDelegate.mood != mood;
 }
 
 class PersonCircle extends StatelessWidget {
@@ -181,26 +109,94 @@ class CircleRow extends StatelessWidget {
   }
 }
 
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed, this.color = yesGreen});
+class ChunkyButton extends StatefulWidget {
+  const ChunkyButton({
+    super.key,
+    required this.label,
+    this.background = sage,
+    this.shadow = sageLip,
+    this.foreground = Colors.white,
+    this.border,
+    this.onPressed,
+  });
+
   final String label;
+  final Color background;
+  final Color shadow;
+  final Color foreground;
+  final Color? border;
   final VoidCallback? onPressed;
-  final Color color;
+
+  @override
+  State<ChunkyButton> createState() => _ChunkyButtonState();
+}
+
+class _ChunkyButtonState extends State<ChunkyButton> {
+  bool _down = false;
+
+  void _setDown(bool value) {
+    if (widget.onPressed == null || _down == value) return;
+    setState(() => _down = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: ink,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return Semantics(
+      button: true,
+      enabled: widget.onPressed != null,
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        onTapDown: (_) => _setDown(true),
+        onTapUp: (_) => _setDown(false),
+        onTapCancel: () => _setDown(false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 90),
+          curve: Curves.easeOut,
+          height: 54,
+          transform: Matrix4.translationValues(0, _down ? 4 : 0, 0),
+          decoration: BoxDecoration(
+            color: widget.background,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: widget.border ?? widget.background, width: 2),
+            boxShadow: [BoxShadow(color: widget.shadow, offset: Offset(0, _down ? 0 : 4))],
+          ),
+          alignment: Alignment.center,
+          child: Text(widget.label, style: fredoka(15).copyWith(color: widget.foreground, letterSpacing: 0.6)),
         ),
-        onPressed: onPressed ?? () {},
-        child: Text(label, style: fredoka(18)),
       ),
+    );
+  }
+}
+
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.background = sage,
+    this.shadow = sageLip,
+    this.foreground = Colors.white,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Color background;
+  final Color shadow;
+  final Color foreground;
+
+  static const _disabledBg = Color(0xFFE8E4DC);
+  static const _disabledShadow = Color(0xFFD4C9B8);
+  static const _disabledFg = Color(0xFF8A847A);
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return ChunkyButton(
+      label: label,
+      background: enabled ? background : _disabledBg,
+      shadow: enabled ? shadow : _disabledShadow,
+      foreground: enabled ? foreground : _disabledFg,
+      onPressed: onPressed,
     );
   }
 }
@@ -342,9 +338,9 @@ class YesNo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: PrimaryButton(label: 'Yes', onPressed: onYes, color: yesGreen)),
+        Expanded(child: PrimaryButton(label: 'Yes', onPressed: onYes)),
         const SizedBox(width: 10),
-        Expanded(child: PrimaryButton(label: 'No', onPressed: onNo, color: noRed)),
+        Expanded(child: PrimaryButton(label: 'No', onPressed: onNo, background: noRed, shadow: const Color(0xFFB23A20))),
       ],
     );
   }

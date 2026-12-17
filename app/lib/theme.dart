@@ -9,7 +9,6 @@ const line = Color(0xFFE3DACB);
 const sage = Color(0xFF4F7A5E);
 const sageLip = Color(0xFF3D624A);
 const sageWash = Color(0xFFE6F0E4);
-const yesGreen = Color(0xFFD6FF4A);
 const noRed = Color(0xFFE24B2A);
 const dueOrange = Color(0xFFE07A2F);
 const waitYellow = Color(0xFFE2B43A);

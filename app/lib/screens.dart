@@ -68,7 +68,7 @@ class _SignInScreenState extends State<SignInScreen> {
         const SizedBox(height: 8),
         Text('One goal. Your room checks it.', textAlign: TextAlign.center, style: atkinson(16, color: inkSoft)),
         const Spacer(),
-        _ChunkyButton(
+        ChunkyButton(
           label: 'GET STARTED',
           background: sage,
           shadow: sageLip,
@@ -82,7 +82,7 @@ class _SignInScreenState extends State<SignInScreen> {
           },
         ),
         const SizedBox(height: 12),
-        _ChunkyButton(
+        ChunkyButton(
           label: 'I ALREADY HAVE AN ACCOUNT',
           background: Colors.white,
           shadow: const Color(0xFFD4C9B8),
@@ -122,7 +122,7 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
         ),
         const Spacer(),
-        _ChunkyButton(
+        ChunkyButton(
           label: 'CONTINUE',
           background: _emailOk ? sage : const Color(0xFFE8E4DC),
           shadow: _emailOk ? sageLip : const Color(0xFFD4C9B8),
@@ -130,46 +130,6 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: _emailOk ? widget.onContinue : null,
         ),
       ],
-    );
-  }
-}
-
-class _ChunkyButton extends StatelessWidget {
-  const _ChunkyButton({
-    required this.label,
-    required this.background,
-    required this.shadow,
-    required this.foreground,
-    this.border,
-    this.onPressed,
-  });
-
-  final String label;
-  final Color background;
-  final Color shadow;
-  final Color foreground;
-  final Color? border;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      child: GestureDetector(
-        onTap: onPressed,
-        child: Container(
-          height: 54,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border ?? background, width: 2),
-            boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4))],
-          ),
-          alignment: Alignment.center,
-          child: Text(label, style: fredoka(15).copyWith(color: foreground, letterSpacing: 0.6)),
-        ),
-      ),
     );
   }
 }
@@ -339,7 +299,7 @@ class _StreakScreenState extends State<StreakScreen> {
                     if (i != _lengths.length - 1) const SizedBox(height: 10),
                   ],
                   const Spacer(),
-                  _ChunkyButton(
+                  ChunkyButton(
                     label: 'Commit to my goal',
                     background: sage,
                     shadow: sageLip,
@@ -679,11 +639,11 @@ class OnboardingScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Klovy(mood: KlovyMood.open),
+          const OpenNotebook(width: 120),
           const SizedBox(height: 16),
           Text("One goal. Proof every window. Yes or no.", style: fredoka(32)),
           const SizedBox(height: 12),
-          Text('Klovy keeps the mood. The room, or Klovy when you are alone, gives the verdict.', style: atkinson(17)),
+          Text('The room, or the stamp when you are alone, gives the verdict.', style: atkinson(17)),
           const Spacer(),
           PrimaryButton(label: "I'm in", onPressed: onNext),
         ],
@@ -862,13 +822,35 @@ class SoloVerdictScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Klovy(mood: passed ? KlovyMood.yes : KlovyMood.no, size: 120),
+          const OpenNotebook(width: 130),
+          const SizedBox(height: 16),
+          _VerdictBadge(passed: passed),
           const SizedBox(height: 12),
-          Text(passed ? 'Klovy says yes' : 'Klovy says no', style: fredoka(34)),
+          Text(passed ? 'Stamp accepted' : 'Stamp missing', style: fredoka(34)),
           const SizedBox(height: 8),
-          Text(passed ? 'The banana is in the note.' : 'The stamp is missing. One retry is left.', style: atkinson(17)),
+          Text(passed ? 'The banana is in the note.' : 'One retry is left.', style: atkinson(17)),
         ],
       ),
+    );
+  }
+}
+
+class _VerdictBadge extends StatelessWidget {
+  const _VerdictBadge({required this.passed});
+  final bool passed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = passed ? okGreen : noRed;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: passed ? const Color(0xFF247A4B) : const Color(0xFFB23A20), offset: const Offset(0, 3))],
+      ),
+      child: Icon(passed ? Icons.check_rounded : Icons.close_rounded, color: Colors.white, size: 26),
     );
   }
 }
@@ -877,7 +859,6 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     this.line = "Today's window is open.",
-    this.mood = KlovyMood.open,
     this.streak = 6,
     this.contract = 'Gym · every 2 days',
     this.timer,
@@ -891,7 +872,6 @@ class HomeScreen extends StatelessWidget {
   });
 
   final String line;
-  final KlovyMood mood;
   final int streak;
   final String contract;
   final String? timer;
@@ -905,7 +885,7 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Klovy(mood: mood),
+          const OpenNotebook(width: 88),
           const SizedBox(height: 8),
           Text(line, style: fredoka(26)),
           const SizedBox(height: 16),
@@ -935,7 +915,6 @@ class TimerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HomeScreen(
-      mood: shut ? KlovyMood.shut : KlovyMood.calm,
       line: shut ? 'Instagram stays shut until you show proof.' : 'Hard mode. The timer is running.',
       timer: shut ? 'Hard · timer shut' : 'Hard · timer 18:02',
       action: shut ? 'Post proof' : 'Timer running',
@@ -950,7 +929,7 @@ class CelebrationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        const HomeScreen(mood: KlovyMood.celebrate, line: 'Six windows in a row.', streak: 6),
+        const HomeScreen(line: 'Six windows in a row.', streak: 6),
         Positioned.fill(
           child: ColoredBox(
             color: const Color(0xCCF3EEE4),
@@ -1056,7 +1035,7 @@ Widget previewFor(String name) {
     case 'retry':
       return const ComposerScreen(attempt: 2);
     case 'debt':
-      return const HomeScreen(mood: KlovyMood.debt, line: 'Cat House is open.', banner: 'Redeem window 0 by the end of the next window.', action: 'Make up the miss');
+      return const HomeScreen(line: 'Cat House is open.', banner: 'Redeem window 0 by the end of the next window.', action: 'Make up the miss');
     case 'freeze':
       return const HomeScreen(line: 'A freeze covers today.', banner: '1 freeze left.', action: 'Use a freeze');
     case 'sick':
@@ -1064,7 +1043,7 @@ Widget previewFor(String name) {
     case 'makeup':
       return const HomeScreen(line: 'Makeup needs two yeses.', banner: 'Today’s stamp, credit for the missed window.', action: 'Post makeup');
     case 'paw':
-      return const HomeScreen(mood: KlovyMood.debt, line: 'The paw stays for two passed windows.', people: [
+      return const HomeScreen(line: 'The paw stays for two passed windows.', people: [
         (name: 'Maya', status: 'not done', paw: true),
         (name: 'Jo', status: 'ok', paw: false),
         (name: 'Sam', status: 'ok', paw: false),
